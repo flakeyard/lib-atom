@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/flakeyard/lib-atom/compare/v0.3.1...v0.4.0) (2026-12-02)
+
+
+### Features
+
+* expose config paths and ignores for FY-0044 ([#47](https://github.com/flakeyard/lib-atom/issues/47)) ([e9615d3](https://github.com/flakeyard/lib-atom/commit/e9615d3be4904ff84998a12de69a13a79956f998))
+
 ## [0.3.1](https://github.com/flakeyard/lib-atom/compare/v0.3.0...v0.3.1) (2026-11-19)
 
 
