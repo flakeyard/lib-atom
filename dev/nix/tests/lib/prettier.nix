@@ -71,6 +71,33 @@
             (refused ".prettierrc.toml (overrides with a directory: docs/*.md)")
           ];
         "overrides by file names are fine" = errors "names" == [ ];
+        "ignores lists .prettierignore" =
+          (lib-atom.prettier {
+            inherit lib;
+            project = fixtures + "/none";
+          }).ignores == [ ".prettierignore" ];
+        "paths lists standard names, JS/TS unsupported files and .prettierignore without package.json" =
+          (chosen "none").paths == [
+            ".prettierrc"
+            ".prettierrc.json"
+            ".prettierrc.json5"
+            ".prettierrc.yaml"
+            ".prettierrc.yml"
+            ".prettierrc.toml"
+            ".prettierrc.js"
+            ".prettierrc.cjs"
+            ".prettierrc.mjs"
+            ".prettierrc.ts"
+            ".prettierrc.cts"
+            ".prettierrc.mts"
+            "prettier.config.js"
+            "prettier.config.cjs"
+            "prettier.config.mjs"
+            "prettier.config.ts"
+            "prettier.config.cts"
+            "prettier.config.mts"
+            ".prettierignore"
+          ];
       };
     };
 }

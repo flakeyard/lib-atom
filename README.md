@@ -95,14 +95,20 @@ The functions of `lib`, each in [`nix/`](nix):
   (one line, wrapped here; the version and the path of the guide come from the
   file).
 
-- `config { lib, atom, project } { tool, default, names, unsupported ? [ ] }`:
-  the configuration file of a tool that the project chose ([FY-0037][fy-0037]),
-  as `{ file, errors }`. `project` is the project's source, `default` the path
-  of the atom's default and `names` the standard paths of the tool, relative to
-  the project's root. `unsupported` lists the files in forms the atom cannot
-  pass to the tool: paths, or `{ name; label ? name; when ? path: true; }` for a
-  file that configures the tool only when `when` holds for its path, such as
-  `[tool.typos]` of `pyproject.toml`. `errors` lists:
+- `config { lib, atom, project }`
+  `{ tool, default, names, unsupported ? [ ], ignores ? [ ] }`: the
+  configuration file of a tool that the project chose ([FY-0037][fy-0037]), as
+  `{ file, errors, paths }`. `project` is the project's source, `default` the
+  path of the atom's default and `names` the standard paths of the tool,
+  relative to the project's root. `unsupported` lists the files in forms the
+  atom cannot pass to the tool: paths, or
+  `{ name; label ? name; when ? path: true; }` for a file that configures the
+  tool only when `when` holds for its path, such as `[tool.typos]` of
+  `pyproject.toml`. `ignores` lists the ignore files of the tool relative to the
+  project's root, which FY-0037 treats as configuration files
+  ([FY-0044][fy-0044]). `paths` is the deduplicated list of `names`, the string
+  elements of `unsupported` (excluding shared files with predicate entries) and
+  `ignores`. `errors` lists:
 
   ```text
   atom-markdown: the atom cannot pass these configurations of prettier to it:
@@ -130,9 +136,9 @@ The functions of `lib`, each in [`nix/`](nix):
   pre-commit, and a domain with a hook that sets `always_run` passes the whole
   source instead.
 
-- `prettier { lib, project }`: `{ names, unsupported }` for `config`, for the
-  atoms that own prettier, atom-markdown and atom-data-formats, whose defaults
-  one file of the project replaces ([FY-0017][fy-0017]). `names` are
+- `prettier { lib, project }`: `{ names, unsupported, ignores }` for `config`,
+  for the atoms that own prettier, atom-markdown and atom-data-formats, whose
+  defaults one file of the project replaces ([FY-0017][fy-0017]). `names` are
   `.prettierrc`, `.prettierrc.json`, `.prettierrc.json5`, `.prettierrc.yaml`,
   `.prettierrc.yml` and `.prettierrc.toml`. `unsupported` holds the forms that
   prettier ignores with `--config`: `.prettierrc` and `prettier.config` with the
@@ -141,7 +147,8 @@ The functions of `lib`, each in [`nix/`](nix):
   `.prettierrc.json` and `.prettierrc.toml` whose `overrides` have a pattern of
   `files` or `excludeFiles` with a directory, which prettier resolves against
   the directory of the chosen file, labelled
-  `<name> (overrides with a directory: <patterns>)`. An atom passes both to
+  `<name> (overrides with a directory: <patterns>)`. `ignores` is
+  `[ ".prettierignore" ]` ([FY-0044][fy-0044]). An atom passes all three to
   `config` with its `tool` and `default`:
 
   ```nix
@@ -297,6 +304,8 @@ not released yet ([FY-0038][fy-0038]).
   https://github.com/flakeyard/decisions/blob/main/docs/adr/records/0038-roll-out-the-atoms.md
 [fy-0040]:
   https://github.com/flakeyard/decisions/blob/main/docs/adr/records/0040-share-code-through-lib-repositories.md
+[fy-0044]:
+  https://github.com/flakeyard/decisions/blob/main/docs/adr/records/0044-forbid-tool-configs-in-atom-workspace.md
 [versioning]: https://github.com/flakeyard/.github/blob/main/VERSIONING.md
 [workflow-check]: https://github.com/flakeyard/workflow-check
 [workflow-release]: https://github.com/flakeyard/workflow-release
