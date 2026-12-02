@@ -2,7 +2,9 @@
 # project's file at one of the standard paths of the tool, else the atom's
 # default, either one as a store path of its own. errors lists what the atom
 # cannot use: files in forms the atom cannot pass to the tool, and more than
-# one file at the standard paths. file fails evaluation with them.
+# one file at the standard paths. paths lists the tool's dedicated
+# configuration and ignore paths relative to the project's root (FY-0044).
+# file fails evaluation with errors.
 {
   # lib of the consumer's nixpkgs.
   lib,
@@ -26,6 +28,9 @@
   # the tool only when the predicate is true of its path, such as a table of
   # pyproject.toml; label names it in the message.
   unsupported ? [ ],
+  # The ignore files of the tool, relative to the project's root, which
+  # FY-0037 treats as configuration files (FY-0044).
+  ignores ? [ ],
 }:
 let
   exists = name: builtins.pathExists (project + "/${name}");
@@ -65,9 +70,13 @@ let
       inherit path;
       name = lib.removePrefix "." (baseNameOf name);
     };
+  # Dedicated configuration and ignore paths of the tool relative to the
+  # project's root (FY-0044): standard names, string entries of unsupported
+  # (excluding shared files with predicate entries) and ignores, deduplicated.
+  paths = lib.unique (names ++ lib.filter lib.isString unsupported ++ ignores);
 in
 {
-  inherit errors;
+  inherit errors paths;
   file =
     if errors != [ ] then
       throw (lib.concatStringsSep "\n" errors)

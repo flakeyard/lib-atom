@@ -40,6 +40,7 @@
       source = name: "${repository}/dev/fixtures/config/${name}";
       file = name: arguments: (chosen name arguments).file;
       errors = name: arguments: (chosen name arguments).errors;
+      paths = name: arguments: (chosen name arguments).paths;
       # The store path of a file under a name, as text: comparing paths needs
       # no build.
       stored =
@@ -104,6 +105,44 @@
               unsupported = [ "pyproject.toml" ];
             }
           ) == 2;
+        "paths defaults to names when unsupported and ignores are omitted" =
+          paths "none" { } == [
+            ".tool.json"
+            "tool.yaml"
+          ];
+        "paths includes names, string unsupported entries and ignores, excluding predicate entries" =
+          paths "none" {
+            inherit unsupported;
+            ignores = [ ".toolignore" ];
+          } == [
+            ".tool.json"
+            "tool.yaml"
+            "tool.config.js"
+            ".toolignore"
+          ];
+        "paths deduplicates entries" =
+          paths "none" {
+            unsupported = [
+              ".tool.json"
+              "tool.config.js"
+              "tool.config.js"
+            ];
+            ignores = [
+              ".toolignore"
+              "tool.yaml"
+              ".toolignore"
+            ];
+          } == [
+            ".tool.json"
+            "tool.yaml"
+            "tool.config.js"
+            ".toolignore"
+          ];
+        "ignores do not produce errors or change the chosen file" =
+          errors "none" { ignores = [ ".toolignore" ]; } == [ ]
+          &&
+            "${file "none" { ignores = [ ".toolignore" ]; }}"
+            == stored (fixtures + "/default.json") "default.json";
       };
     };
 }

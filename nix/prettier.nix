@@ -1,7 +1,7 @@
-# The configuration files of prettier (FY-0037), for the atoms that own it:
-# atom-markdown for Markdown and atom-data-formats for YAML and JSON, whose
-# defaults one file of the project replaces (FY-0017). It gives the names
-# and the unsupported entries of config.
+# The configuration files of prettier (FY-0037, FY-0044), for the atoms that
+# own it: atom-markdown for Markdown and atom-data-formats for YAML and JSON,
+# whose defaults one file of the project replaces (FY-0017). It gives the
+# names, unsupported entries and ignores of config.
 {
   # lib of the consumer's nixpkgs.
   lib,
@@ -75,4 +75,6 @@
         ".prettierrc.json" = builtins.fromJSON;
         ".prettierrc.toml" = builtins.fromTOML;
       };
+  # Ignore file of prettier, a configuration file under FY-0037 (FY-0044).
+  ignores = [ ".prettierignore" ];
 }
