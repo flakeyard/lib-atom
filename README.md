@@ -259,9 +259,9 @@ nix flake check --no-update-lock-file --no-build --all-systems ./dev
 
 CI runs [`test.yaml`](.github/workflows/test.yaml), which calls
 [workflow-check][workflow-check] with `./dev`: it checks `dev/flake.lock`,
-builds every check on x86_64 and arm64 runners, checks the pull request title
-and `renovate.json`, fails on configuration files of atom tools at their
-standard root paths ([FY-0037][fy-0037]), and reports `check / required`
+builds every check on x86_64 and arm64 runners (including
+`checks.workspace-tool-configs` from atom-workspace, [FY-0044][fy-0044]), checks
+the pull request title and `renovate.json`, and reports `check / required`
 ([FY-0034][fy-0034]). Its weekly run builds the checks against the current
 branches of nixpkgs, treefmt-nix, git-hooks.nix and flake-parts instead of the
 locked revisions ([FY-0038][fy-0038]) and runs the apps that need the network:
